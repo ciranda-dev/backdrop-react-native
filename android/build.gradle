@@ -1,0 +1,76 @@
+// @ciranda/backdrop-react-native on Android: an Expo module (Kotlin) with a small C library
+// (src/main/cpp/backdrop.c) that runs the bundled model through LiteRT's C API.
+//
+// LiteRT is the standalone artifact com.google.ai.edge.litert:litert on Google’s Maven repository (Apache-2.0; TensorFlow
+// Lite's successor, the same org.tensorflow.lite runtime; never the Google Play services runtime).
+// Its AAR ships libtensorflowlite_jni.so (16 KB pages) and the C API's headers: the headers are
+// unpacked for CMake here, the library is packaged from the AAR, and backdrop.c reaches it with
+// dlsym, so the APK carries one copy of it.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.ciranda.backdrop'
+version = '0.1.0'
+
+def litertVersion = '1.4.2'
+
+configurations {
+  litertHeaders { transitive = false }
+}
+
+dependencies {
+  implementation "com.google.ai.edge.litert:litert:${litertVersion}"
+  litertHeaders "com.google.ai.edge.litert:litert:${litertVersion}@aar"
+}
+
+def headersDir = layout.buildDirectory.dir('litert-headers')
+def unpackLiteRtHeaders = tasks.register('unpackLiteRtHeaders', Copy) {
+  from({ zipTree(configurations.litertHeaders.singleFile) }) { include 'headers/**' }
+  into headersDir
+}
+
+// The model and the pictures, under a folder of this package's own in the app's assets
+def stagedAssets = layout.buildDirectory.dir('generated/backdrop-assets')
+def stageBackdropAssets = tasks.register('stageBackdropAssets', Copy) {
+  from("${projectDir}/../assets/models") { include '*.tflite' }
+  from("${projectDir}/../assets/backgrounds") { include '*.webp'; into 'backgrounds' }
+  into stagedAssets.map { it.dir('ciranda-backdrop') }
+}
+
+// Only the ABIs the app builds (React Native's reactNativeArchitectures), else all four
+def architectures = (findProperty('reactNativeArchitectures') ?: 'armeabi-v7a,arm64-v8a,x86,x86_64')
+  .toString().split(',').collect { it.trim() }.findAll { it }
+
+android {
+  namespace 'dev.ciranda.backdrop'
+  ndkVersion rootProject.ext.has('ndkVersion') ? rootProject.ext.ndkVersion : '27.1.12297006'
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+    consumerProguardFiles 'proguard-rules.pro'
+    ndk { abiFilters(*architectures) }
+    externalNativeBuild {
+      cmake {
+        arguments "-DLITERT_HEADERS=${headersDir.get().asFile.absolutePath}/headers",
+          '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake { path 'CMakeLists.txt' }
+  }
+  sourceSets {
+    main { assets.srcDirs += [stagedAssets.get().asFile] }
+  }
+}
+
+tasks.configureEach { task ->
+  if (task.name.startsWith('configureCMake') || task.name.startsWith('buildCMake') || task.name.startsWith('generateJsonModel')) {
+    task.dependsOn(unpackLiteRtHeaders)
+  }
+  if (task.name == 'preBuild' || (task.name.startsWith('merge') && task.name.endsWith('Assets'))) {
+    task.dependsOn(stageBackdropAssets)
+  }
+}

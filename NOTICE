@@ -1,0 +1,36 @@
+@ciranda/backdrop-react-native
+Copyright 2026 Ciranda (https://ciranda.dev)
+
+This product is licensed under the Apache License, Version 2.0 (LICENSE).
+
+It includes or uses the following third-party work:
+
+1. MediaPipe Selfie Segmentation model (general, 256 x 256)
+   File: assets/models/selfie_segmentation.tflite (unmodified)
+   Copyright 2021 Google LLC. Licensed under the Apache License, Version 2.0.
+   Authors (model card): Tingbo Hou, Siargey Pisarchyk, Karthik Raveendran, Google.
+   Source: https://storage.googleapis.com/mediapipe-assets/selfie_segmentation.tflite?generation=1683332563830600
+   SHA-256: 9ee168ec7c8f2a16c56fe8e1cfbc514974cbbb7e434051b455635f1bd1462f5c
+   (the hash MediaPipe pins in third_party/external_files.bzl, v0.10.26)
+   Model card: https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf
+   See MODEL_CARD.md.
+
+2. MediaPipe's Convolution2DTransposeBias operator
+   android/src/main/cpp/backdrop.c re-implements the operator the model uses, following
+   mediapipe/util/tflite/operations/transpose_conv_bias.cc.
+   Copyright 2018 The TensorFlow Authors. Copyright 2019 The MediaPipe Authors.
+   Licensed under the Apache License, Version 2.0. https://github.com/google-ai-edge/mediapipe
+
+3. LiteRT (formerly TensorFlow Lite), Android only, used as a Maven dependency
+   com.google.ai.edge.litert:litert:1.4.2 (libtensorflowlite_jni.so and its C API headers)
+   Copyright The TensorFlow Authors / Google LLC. Licensed under the Apache License, Version 2.0.
+   https://github.com/google-ai-edge/LiteRT
+   It contains XNNPACK (BSD-3-Clause, Google LLC and Facebook, Inc.) and its own third-party
+   components; their notices travel with the LiteRT artifact.
+
+4. The bundled pictures (assets/backgrounds, assets/thumbnails: Mist, Linen, Lamp light, Dusk)
+   Rendered from code by scripts/render-backgrounds.swift (gradients, soft discs and a seeded grain);
+   no photograph, person, place or text. Copyright 2026 Ciranda, under this package's license.
+
+On iOS the mask comes from Apple's Vision framework (VNGeneratePersonSegmentationRequest) and the
+drawing from Core Image: system frameworks, nothing of them is redistributed.

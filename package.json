@@ -1,0 +1,68 @@
+{
+  "name": "@ciranda/backdrop-react-native",
+  "version": "0.1.0",
+  "description": "Background blur and replacement for a React Native app's own camera frames, on the device: Apple Vision on iOS, LiteRT with MediaPipe Selfie Segmentation on Android. No downloads, no telemetry, fail closed.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "react-native": "src/index.ts",
+  "files": [
+    "src",
+    "ios",
+    "android/build.gradle",
+    "android/CMakeLists.txt",
+    "android/proguard-rules.pro",
+    "android/src",
+    "assets",
+    "CirandaBackdrop.podspec",
+    "expo-module.config.json",
+    "MODEL_CARD.md",
+    "NOTICE",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "format": "prettier --write .",
+    "lint": "prettier --check .",
+    "backgrounds": "sh scripts/make-backgrounds.sh",
+    "bench:android": "sh test/android/bench.sh"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "expo-module",
+    "background-blur",
+    "virtual-background",
+    "background-replacement",
+    "person-segmentation",
+    "video-call",
+    "camera",
+    "vision",
+    "litert",
+    "tflite",
+    "mediapipe",
+    "privacy",
+    "on-device",
+    "pear",
+    "bare"
+  ],
+  "repository": "github:ciranda-dev/backdrop-react-native",
+  "homepage": "https://github.com/ciranda-dev/backdrop-react-native#readme",
+  "bugs": "https://github.com/ciranda-dev/backdrop-react-native/issues",
+  "author": "Ciranda (https://ciranda.dev)",
+  "license": "Apache-2.0",
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "prettier": "^3.8.1",
+    "prettier-config-holepunch": "^2.0.0",
+    "typescript": "~5.9.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

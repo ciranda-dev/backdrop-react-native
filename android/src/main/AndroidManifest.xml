@@ -1,0 +1,2 @@
+<!-- No permission: the engine reads the frames the app's own camera code hands it, and nothing else -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
