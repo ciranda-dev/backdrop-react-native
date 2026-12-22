@@ -53,13 +53,13 @@ Made by [Ciranda](https://ciranda.dev).
 
 ## Requirements
 
-|              |                                                                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| iOS          | 15.1 or later                                                                                                                          |
-| Android      | API 24 (7.0) or later; arm64-v8a, armeabi-v7a, x86, x86_64. The thermal stop needs API 29                                              |
-| React Native | An app with the `expo` package (Expo, or bare React Native with `install-expo-modules`). Tested with Expo SDK 55 and React Native 0.83 |
-| Build tools  | Android NDK r27 and CMake 3.22 (both come with a React Native Android setup)                                                           |
-| Your app     | Native camera code with a frame callback (Swift or Kotlin). The library doesn't open the camera                                        |
+|              |                                                                                                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS          | 15.1 or later                                                                                                                                                                      |
+| Android      | API 24 (7.0) or later; arm64-v8a, armeabi-v7a, x86, x86_64. The thermal stop needs API 29                                                                                          |
+| React Native | An app with the `expo` package (Expo, or bare React Native with `install-expo-modules`). Tested with Expo SDK 55 and React Native 0.83, and with Expo SDK 58 and React Native 0.88 |
+| Build tools  | Android NDK r27 and CMake 3.22 (both come with a React Native Android setup)                                                                                                       |
+| Your app     | Native camera code with a frame callback (Swift or Kotlin). The library doesn't open the camera                                                                                    |
 
 ## Installation
 
@@ -67,8 +67,6 @@ Made by [Ciranda](https://ciranda.dev).
 npm install @ciranda/backdrop-react-native
 ```
 
-The package isn't on npm yet. Until it is, install it from GitHub
-(`npm install github:ciranda-dev/backdrop-react-native`) or from a tarball made with `npm pack`.
 Install it as a copy, not with `npm link`, because the native builds read it from `node_modules`.
 
 ### Expo
@@ -422,6 +420,7 @@ Issues and pull requests are welcome at
 
 ```sh
 npm test                # unit tests for the JavaScript rules (Node)
+npm run test:ios        # the iOS engine under the Thread Sanitizer (macOS with Xcode)
 npm run lint            # Prettier
 npm run bench:android   # Android engine benchmark on a connected device
 npm run backgrounds     # re-render the bundled images

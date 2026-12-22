@@ -11,8 +11,10 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
+def packageJson = new groovy.json.JsonSlurper().parse(file('../package.json'))
+
 group = 'dev.ciranda.backdrop'
-version = '0.1.0'
+version = packageJson.version
 
 def litertVersion = '1.4.2'
 
@@ -48,7 +50,7 @@ android {
   ndkVersion rootProject.ext.has('ndkVersion') ? rootProject.ext.ndkVersion : '27.1.12297006'
   defaultConfig {
     versionCode 1
-    versionName '0.1.0'
+    versionName packageJson.version
     consumerProguardFiles 'proguard-rules.pro'
     ndk { abiFilters(*architectures) }
     externalNativeBuild {
