@@ -60,7 +60,7 @@ public final class BackdropEffect {
     #endif
   }
 
-  // The numbers the engine decides by (plan §3), in milliseconds and seconds
+  // The numbers the engine decides by, in milliseconds and seconds
   public static let budgetMs = 25.0 // p95 above it: one step down
   public static let calmMs = 12.0 // p95 under it for 30 s: one step back up
   public static let tooSlowMs = 1000.0 / 15 // the check's p95 above it: this device can't
@@ -101,6 +101,7 @@ public final class BackdropEffect {
   private var lastMask: CVPixelBuffer?
   private var frameIndex = 0
   private var failures = 0
+  private let measures = NSLock() // stats() reads these off the camera queue
   private var times: [(at: Double, ms: Double)] = []
   private var checkFrom: Double?
   private var levelAt = 0.0
@@ -205,10 +206,16 @@ public final class BackdropEffect {
     lock.lock()
     var out = statusLocked()
     lock.unlock()
+    measures.lock()
     let recent = times.map { $0.ms }
+    let frames = self.frames
+    let refused = refusedCount
+    let lastMs = self.lastMs
+    let lastError = self.lastError
+    measures.unlock()
     out["engine"] = "vision"
     out["frames"] = frames
-    out["refused"] = refusedCount
+    out["refused"] = refused
     out["p50Ms"] = Self.percentile(recent, 0.5) as Any
     out["p95Ms"] = (out["p95Ms"] as? Double) ?? Self.percentile(recent, 0.95) as Any
     out["lastMs"] = lastMs as Any
@@ -255,25 +262,27 @@ public final class BackdropEffect {
     if mode == .off { return .passthrough }
     if resetMeasures {
       resetMeasures = false
-      times = []
+      measure {
+        times = []
+        frames = 0
+        refusedCount = 0
+      }
       checkFrom = nil
       calmSince = nil
       slowSince = nil
       hotSince = nil
-      frames = 0
-      refusedCount = 0
       failures = 0
       lastMask = nil
       backdrop = nil
       levelAt = CACurrentMediaTime()
     }
     if state == "stopped" {
-      refusedCount += 1
+      measure { refusedCount += 1 }
       return .refused
     }
     let started = CACurrentMediaTime()
     guard let out = draw(frame, mode: mode, level: level, picture: picture, maxWidth: maxWidth, maxHeight: maxHeight) else {
-      refusedCount += 1
+      measure { refusedCount += 1 }
       failures += 1
       if failures >= 5 { stop("broken", generation: generation) }
       return .refused
@@ -312,11 +321,11 @@ public final class BackdropEffect {
         try sequence.perform([request.request], on: frame, orientation: .up)
       } catch {
         let failure = error as NSError
-        lastError = "\(failure.domain) \(failure.code)"
+        measure { lastError = "\(failure.domain) \(failure.code)" }
         return nil
       }
       guard let result = request.request.results?.first else {
-        lastError = "no mask"
+        measure { lastError = "no mask" }
         return nil
       }
       mask = result.pixelBuffer
@@ -463,11 +472,19 @@ public final class BackdropEffect {
 
   // MARK: measuring
 
+  private func measure(_ change: () -> Void) {
+    measures.lock()
+    change()
+    measures.unlock()
+  }
+
   private func measured(_ ms: Double, at now: Double, generation: Int) {
-    frames += 1
-    lastMs = ms
-    times.append((now, ms))
-    times.removeAll { now - $0.at > 5 }
+    measure {
+      frames += 1
+      lastMs = ms
+      times.append((now, ms))
+      times.removeAll { now - $0.at > 5 }
+    }
     lock.lock()
     let mode = self.mode
     var state = self.state

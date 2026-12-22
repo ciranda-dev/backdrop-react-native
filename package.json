@@ -47,19 +47,24 @@
     "pear",
     "bare"
   ],
-  "repository": "github:ciranda-dev/backdrop-react-native",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ciranda-dev/backdrop-react-native.git"
+  },
   "homepage": "https://github.com/ciranda-dev/backdrop-react-native#readme",
   "bugs": "https://github.com/ciranda-dev/backdrop-react-native/issues",
   "author": "Ciranda (https://ciranda.dev)",
   "license": "Apache-2.0",
   "peerDependencies": {
     "expo": "*",
+    "expo-modules-core": "*",
     "react": "*",
     "react-native": "*"
   },
   "devDependencies": {
-    "prettier": "^3.8.1",
+    "prettier": "^3.10.3",
     "prettier-config-holepunch": "^2.0.0",
+    "@types/node": "^22.18.0",
     "typescript": "~5.9.2"
   },
   "engines": {

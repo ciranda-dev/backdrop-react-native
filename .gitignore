@@ -3,3 +3,4 @@ android/build/
 android/.cxx/
 *.tgz
 .DS_Store
+package-lock.json
