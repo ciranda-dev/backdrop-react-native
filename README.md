@@ -420,6 +420,7 @@ Issues and pull requests are welcome at
 
 ```sh
 npm test                # unit tests for the JavaScript rules (Node)
+npm run test:ios        # the iOS engine under the Thread Sanitizer (macOS with Xcode)
 npm run lint            # Prettier
 npm run bench:android   # Android engine benchmark on a connected device
 npm run backgrounds     # re-render the bundled images
