@@ -20,3 +20,4 @@ DispatchQueue.global().async(group: group) {
 group.wait()
 let stats = effect.stats()
 print("frames \(stats["frames"] ?? 0), refused \(stats["refused"] ?? 0)")
+if (stats["frames"] as? Int ?? 0) == 0 { fatalError("no frame was drawn: \(stats["error"] ?? "no error")") }

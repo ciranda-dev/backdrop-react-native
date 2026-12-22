@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // The pure rules of the API (src/rules.ts), in plain Node: node --test test/*.test.ts
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

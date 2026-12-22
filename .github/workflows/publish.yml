@@ -19,7 +19,11 @@ jobs:
           node-version: 'lts/*'
           registry-url: https://registry.npmjs.org
 
-      - run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: |
+          version="v$(node -p "require('./package.json').version")"
+          [ "$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME does not match package.json $version"; exit 1; }
       - run: npm install
+      - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
       - run: npm publish --provenance --access public
